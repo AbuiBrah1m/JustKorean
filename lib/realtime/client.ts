@@ -1,0 +1,3 @@
+// Built With Love - AbuiBrahim
+export type RealtimeState="connecting"|"open"|"closed";
+export class SoriSocket{private socket:WebSocket|null=null;connect(onState:(state:RealtimeState)=>void){const protocol=location.protocol==="https:"?"wss":"ws";this.socket=new WebSocket(`${protocol}://${location.host}/ws`);this.socket.onopen=()=>onState("open");this.socket.onclose=()=>onState("closed");this.socket.onerror=()=>onState("closed");}send(type:string,payload:Record<string,unknown>={}){if(this.socket?.readyState===WebSocket.OPEN)this.socket.send(JSON.stringify({type,...payload}));}close(){this.socket?.close();}}

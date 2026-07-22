@@ -1,0 +1,2 @@
+// Built With Love - AbuiBrahim
+"use client";import {useEffect,useState} from "react";import {useI18n} from "@/lib/i18n/context";export function DemoBanner(){const {t}=useI18n();const [demo,setDemo]=useState(false);useEffect(()=>{fetch("/api/status").then(r=>r.json()).then((d:{demo:boolean})=>setDemo(d.demo)).catch(()=>setDemo(true))},[]);return demo?<div className="demo-banner" role="status"><span>◇</span>{t.demoBanner}</div>:null}

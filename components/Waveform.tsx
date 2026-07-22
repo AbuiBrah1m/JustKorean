@@ -1,0 +1,2 @@
+// Built With Love - AbuiBrahim
+"use client";import {motion,useReducedMotion} from "framer-motion";export function Waveform({active=false}:{active?:boolean}){const reduce=useReducedMotion();return <div className="wave" aria-hidden="true">{Array.from({length:24},(_,i)=><motion.i key={i} animate={!reduce&&active?{height:[8,12+((i*17)%32),8]}:{height:8}} transition={{duration:.65+(i%5)*.09,repeat:Infinity,repeatType:"mirror",delay:i*.025}}/>)}</div>}

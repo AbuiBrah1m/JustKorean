@@ -1,0 +1,2 @@
+// Built With Love - AbuiBrahim
+"use client";import Link from "next/link";import {useI18n} from "@/lib/i18n/context";export function Nav(){const {t,toggle}=useI18n();return <header className="nav-wrap"><nav className="container nav" aria-label="Primary"><Link href="/" className="logo" lang="ko">소리</Link><div><Link href="/learn">{t.navLearn}</Link><Link href="/review">{t.navReview}</Link><button onClick={toggle} aria-label={t.switchLanguage}>{t.switchLanguage}</button></div></nav></header>}

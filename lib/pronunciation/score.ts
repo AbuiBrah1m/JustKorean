@@ -1,0 +1,12 @@
+// Built With Love - AbuiBrahim
+import {hangulToPhonemes,normalizedSpeechToPhonemes,type Phoneme} from "./hangul";
+export type PhonemeMark={expected:string;heard:string|null;accuracy:number;syllable:string;syllableIndex:number;operation:"match"|"substitute"|"delete"};
+export type PronunciationResult={overall:number;marks:PhonemeMark[];syllables:Array<{char:string;accuracy:number}>;weak:string[]};
+type Cell={cost:number;prev:"diag"|"up"|"left"|null};
+const similar:Record<string,string[]>={g:["k"],d:["t"],b:["p"],j:["ch"],r:["l"],s:["ss"],o:["eo"],u:["eu"]};
+function closeness(a:string,b:string){if(a===b)return 1;if(similar[a]?.includes(b)||similar[b]?.includes(a))return .55;return 0;}
+export function scorePronunciation(expectedText:string,heardText:string,confidence=.82):PronunciationResult{const expected=hangulToPhonemes(expectedText),heard=normalizedSpeechToPhonemes(heardText);const rows=expected.length+1,cols=heard.length+1;const dp:Cell[][]=Array.from({length:rows},(_,i)=>Array.from({length:cols},(_,j)=>({cost:i+j,prev:i===0?(j===0?null:"left"):j===0?"up":null})));
+for(let i=1;i<rows;i++)for(let j=1;j<cols;j++){const e=expected[i-1]!,h=heard[j-1]!;const sub=dp[i-1]![j-1]!.cost+(1-closeness(e.symbol,h.symbol));const del=dp[i-1]![j]!.cost+1;const ins=dp[i]![j-1]!.cost+1;if(sub<=del&&sub<=ins)dp[i]![j]={cost:sub,prev:"diag"};else if(del<=ins)dp[i]![j]={cost:del,prev:"up"};else dp[i]![j]={cost:ins,prev:"left"};}
+const marks:PhonemeMark[]=[];let i=expected.length,j=heard.length;while(i>0||j>0){const cell=dp[i]![j]!;if(cell.prev==="diag"){const e=expected[i-1]!,h=heard[j-1]!;const similarity=closeness(e.symbol,h.symbol);marks.push(mark(e,h.symbol,Math.round(100*similarity*(.75+.25*confidence)),similarity===1?"match":"substitute"));i--;j--;}else if(cell.prev==="up"){const e=expected[i-1]!;marks.push(mark(e,null,0,"delete"));i--;}else j--;}
+marks.reverse();const overall=marks.length?Math.round(marks.reduce((s,m)=>s+m.accuracy,0)/marks.length):0;const chars=[...expectedText].filter(c=>/[가-힣]/.test(c));const syllables=chars.map((char,index)=>{const own=marks.filter(m=>m.syllableIndex===expectedText.indexOf(char,index));return {char,accuracy:own.length?Math.round(own.reduce((s,m)=>s+m.accuracy,0)/own.length):0};});return {overall,marks,syllables,weak:[...new Set(marks.filter(m=>m.accuracy<65).map(m=>m.expected))]};}
+function mark(e:Phoneme,heard:string|null,accuracy:number,operation:PhonemeMark["operation"]):PhonemeMark{return {expected:e.symbol,heard,accuracy,syllable:e.syllable,syllableIndex:e.syllableIndex,operation};}
